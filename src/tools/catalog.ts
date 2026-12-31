@@ -21,6 +21,7 @@ import { quoteTool } from "./quote.js";
 import { betaTool, returnsRiskTool } from "./risk.js";
 import { screenTool } from "./screen.js";
 import { statementsTool } from "./statements.js";
+import { swapEstimateTool } from "./swap-estimate.js";
 import { tauricViewTool } from "./tauric-view.js";
 import { technicalsTool } from "./technicals.js";
 import type { Tool } from "./tool.js";
@@ -76,14 +77,24 @@ export const DATA_TOOLS: readonly DataToolEntry[] = [
   },
 ];
 
+const swapEstimate: DataToolEntry = {
+  name: "solana_swap_estimate",
+  capability: "swapEstimates",
+  make: (data) => swapEstimateTool(data.swapEstimates),
+};
+
+function entries(includeSwaps: boolean) {
+  return includeSwaps ? [...DATA_TOOLS, swapEstimate] : DATA_TOOLS;
+}
+
 /** The names of the data tools, which agents may name. */
-export function dataToolNames(): string[] {
-  return DATA_TOOLS.map((entry) => entry.name);
+export function dataToolNames(includeSwaps = false): string[] {
+  return entries(includeSwaps).map((entry) => entry.name);
 }
 
 /** The data tools made from `data`, each with the capability it reads. */
-export function dataTools(data: Capabilities, clock: Clock): [Capability, Tool][] {
-  return DATA_TOOLS.map((entry) => [entry.capability, entry.make(data, clock)]);
+export function dataTools(data: Capabilities, clock: Clock, includeSwaps = false): [Capability, Tool][] {
+  return entries(includeSwaps).map((entry) => [entry.capability, entry.make(data, clock)]);
 }
 
 /** The compute tools: arithmetic and statistics over values and recorded results, read from no source. */

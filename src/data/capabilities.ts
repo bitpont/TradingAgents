@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What the tools can ask for, one interface per capability, with result types of our own. Providers
- * (data/tauric, data/yahoo, data/polymarket) implement the capabilities they offer; the router
+ * implement the capabilities they offer. The router
  * (data/router.ts) picks among them by the routing table (data/routes.ts). Nothing above data/
  * knows which provider answered except through `source` and `notes` on each result.
  */
@@ -834,6 +834,22 @@ export interface PredictionMarkets {
   search(topic: string, now: Date, call?: Call): Promise<Sourced<MarketSearch>>;
 }
 
+/** Token amounts are decimal strings in whole tokens. A swap estimate is specific to its size. */
+export type SwapToken = "SOL" | "USDC";
+export type SwapEstimate = {
+  as_of: string;
+  sell: string;
+  expected: string;
+  minimum: string;
+  fee: string;
+  fee_bps: number;
+  slippage_bps: number;
+  review: string;
+};
+export interface SwapEstimates {
+  estimate(sell: SwapToken, amount: string, call?: Call): Promise<Sourced<SwapEstimate>>;
+}
+
 // The whole set --------------------------------------------------------------------------------
 
 export type Capabilities = {
@@ -852,6 +868,7 @@ export type Capabilities = {
   instruments: Instruments;
   markets: Markets;
   predictionMarkets: PredictionMarkets;
+  swapEstimates: SwapEstimates;
 };
 export type Capability = keyof Capabilities;
 
@@ -872,6 +889,7 @@ export const METHODS: { readonly [Name in Capability]: readonly (keyof Capabilit
   instruments: ["search"],
   markets: ["view"],
   predictionMarkets: ["search"],
+  swapEstimates: ["estimate"],
 };
 
 /** A capability as a provider implements it: the same methods, answering the data alone (the router adds the rest). */

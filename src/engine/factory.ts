@@ -18,6 +18,7 @@ import {
   type RouteName,
 } from "../contracts/index.js";
 import { DEFAULT_LIMITS, type Limits, MODEL, SYNC } from "../contracts/limits.js";
+import { bitpontProvider } from "../data/bitpont/provider.js";
 import type { Capability, DailyBars, PriceHistory } from "../data/capabilities.js";
 import { DataError } from "../data/errors.js";
 import { PolymarketClient } from "../data/polymarket/client.js";
@@ -44,6 +45,7 @@ type EngineSettings = {
   /** What a question and its agents may use; the defaults (step guards only) unless given. */
   limits?: Limits;
   tauricKey?: string;
+  bitpontQuotes?: boolean;
   version: string;
   /** The clock turns are dated by (tests fix it). */
   today?: Date;
@@ -178,7 +180,7 @@ export function createEngine(settings: EngineSettings): Engine {
       ...(keyFix ? { keyFix } : {}),
     },
   );
-  const offered = dataTools(data, clock);
+  const offered = dataTools(data, clock, served.has("swapEstimates"));
   // Every tool is offered; one whose data no source here serves says so when called, and the
   // session shows the sign-up nudge then (once).
   const tools = offered.map(([, tool]) => tool);
@@ -258,9 +260,9 @@ export function createEngine(settings: EngineSettings): Engine {
   });
 }
 
-/** The providers a setup has: Tauric with a key; Yahoo and Polymarket need none. */
+/** Tauric needs a key. The optional Bitpont provider sends the requested swap size. */
 export function dataProviders(
-  settings: Pick<EngineSettings, "tauricKey" | "fetch">,
+  settings: Pick<EngineSettings, "tauricKey" | "fetch" | "bitpontQuotes">,
   clock: Clock = () => new Date(),
 ): Providers {
   return {
@@ -276,6 +278,7 @@ export function dataProviders(
       : {}),
     yahoo: yahooProvider({ now: clock, ...(settings.fetch ? { fetch: settings.fetch } : {}) }),
     polymarket: polymarketProvider(new PolymarketClient(settings.fetch ?? fetch)),
+    ...(settings.bitpontQuotes ? { bitpont: bitpontProvider(settings.fetch ?? fetch, clock) } : {}),
   };
 }
 

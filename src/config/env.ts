@@ -18,6 +18,8 @@ export const ENV = {
   model: envName("MODEL"),
   modelKey: envName("MODEL_API_KEY"),
   tauricKey: "TAURIC_API_KEY",
+  /** Set to "true" to enable wallet-free Solana estimates via Bitpont. */
+  bitpontQuotes: envName("BITPONT_QUOTES"),
   sync: envName("SYNC"),
   /** Set to anything: no check for a newer release. */
   noUpdateCheck: envName("NO_UPDATE_CHECK"),
